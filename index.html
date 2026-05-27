@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Retro LCD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace; /* Fonte monoespaçada estilo antiga */
+            touch-action: manipulation;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #3a3f47; /* Fundo escuro para destacar o aparelho */
+            padding: 15px;
+        }
+
+        /* Corpo da calculadora estilo GameBoy / Casio antiga */
+        .calc-body {
+            background-color: #8b939c; /* Cinza clássico de plástico antigo */
+            padding: 25px 18px;
+            border-radius: 12px 12px 30px 12px; /* Canto inferior direito mais arredondado estilo portátil */
+            box-shadow: 
+                inset 3px 3px 0px rgba(255,255,255,0.4),
+                inset -3px -3px 0px rgba(0,0,0,0.3),
+                5px 10px 20px rgba(0,0,0,0.4);
+            width: 100%;
+            max-width: 310px; /* Tamanho ótimo para segurar no celular */
+        }
+
+        /* Moldura em volta da tela */
+        .screen-frame {
+            background-color: #494e57;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.5);
+        }
+
+        /* Tela LCD Verde do GameBoy original */
+        .display {
+            width: 100%;
+            height: 55px;
+            background-color: #9bbc0f; /* Cor verde clássica do LCD do GameBoy */
+            border: 3px solid #0f380f;
+            color: #0f380f; /* Números em verde bem escuro */
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: right;
+            padding: 10px;
+            outline: none;
+            box-shadow: inset 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Grade dos botões */
+        .grid-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        /* Botões de borracha redondos/ovais */
+        .btn {
+            background-color: #2d3138; /* Cor dos botões escuros */
+            color: #ffffff;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 14px 0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            /* Sombras internas para parecer botão saltado de borracha */
+            box-shadow: 
+                0px 4px 0px #1a1c20,
+                inset 1px 1px 2px rgba(255,255,255,0.2);
+            position: relative;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Efeito de clique físico (afunda) */
+        .btn:active {
+            top: 3px;
+            box-shadow: 
+                0px 1px 0px #1a1c20,
+                inset 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* Botões de comando especiais (C e Backspace) */
+        .btn-system {
+            background-color: #a83232; /* Vermelho antigo */
+            box-shadow: 0px 4px 0px #5e1b1b;
+        }
+        .btn-system:active {
+            box-shadow: 0px 1px 0px #5e1b1b;
+        }
+
+        /* Botão de Igual */
+        .btn-equal {
+            background-color: #326ea8; /* Azul clássico de função */
+            box-shadow: 0px 4px 0px #1b3d5e;
+            grid-column: span 2; /* Ocupa duas colunas */
+            border-radius: 8px;
+        }
+        .btn-equal:active {
+            box-shadow: 0px 1px 0px #1b3d5e;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calc-body">
+        <div class="screen-frame">
+            <input type="text" class="display" id="screen" value="0" readonly>
+        </div>
+
+        <div class="grid-buttons">
+            <button class="btn btn-system" onclick="clearScreen()">C</button>
+            <button class="btn btn-system" onclick="backspace()">⌫</button>
+            <button class="btn" onclick="press('/')">÷</button>
+            <button class="btn" onclick="press('*')">×</button>
+
+            <button class="btn" onclick="press('7')">7</button>
+            <button class="btn" onclick="press('8')">8</button>
+            <button class="btn" onclick="press('9')">9</button>
+            <button class="btn" onclick="press('-')">-</button>
+
+            <button class="btn" onclick="press('4')">4</button>
+            <button class="btn" onclick="press('5')">5</button>
+            <button class="btn" onclick="press('6')">6</button>
+            <button class="btn" onclick="press('+')">+</button>
+
+            <button class="btn" onclick="press('1')">1</button>
+            <button class="btn" onclick="press('2')">2</button>
+            <button class="btn" onclick="press('3')">3</button>
+            <button class="btn" onclick="press('.')">.</button>
+
+            <button class="btn" onclick="press('0')">0</button>
+            <button class="btn btn-equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const screen = document.getElementById('screen');
+        let shouldReset = false;
+
+        function press(val) {
+            if (screen.value === '0' && val !== '.' || shouldReset) {
+                screen.value = val;
+                shouldReset = false;
+            } else {
+                screen.value += val;
+            }
+        }
+
+        function clearScreen() {
+            screen.value = '0';
+        }
+
+        function backspace() {
+            if (screen.value.length > 1) {
+                screen.value = screen.value.slice(0, -1);
+            } else {
+                screen.value = '0';
+            }
+        }
+
+        function calculate() {
+            try {
+                if (screen.value !== '') {
+                    screen.value = eval(screen.value);
+                    shouldReset = true;
+                }
+            } catch (err) {
+                screen.value = 'ERROR';
+                shouldReset = true;
+            }
+        }
+
+        // Atalhos de teclado para computadores
+        document.addEventListener('keydown', (e) => {
+            if ('0123456789+-*/.'.includes(e.key)) press(e.key);
+            if (e.key === 'Enter') calculate();
+            if (e.key === 'Backspace') backspace();
+            if (e.key === 'Escape') clearScreen();
+        });
+    </script>
+
+</body>
+</html>
